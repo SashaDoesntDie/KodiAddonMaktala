@@ -1,0 +1,22 @@
+[
+  {
+    "kind": "movie",
+    "tmdb_id": 123456,
+    "title": "Replace with a movie you may stream",
+    "url": "https://media.example.invalid/authorized/movie.mp4",
+    "format": "mp4",
+    "language": "te",
+    "quality": "1080p"
+  },
+  {
+    "kind": "tv",
+    "tmdb_id": 123456,
+    "season": 1,
+    "episode": 1,
+    "title": "Replace with an authorized episode",
+    "url": "https://media.example.invalid/authorized/episode.m3u8",
+    "format": "hls",
+    "language": "hi",
+    "quality": "720p"
+  }
+]

@@ -1,0 +1,5 @@
+#EXTM3U
+#EXTINF:-1 tvg-language="Telugu",Replace with authorized Telugu channel
+https://media.example.invalid/channel.m3u8
+#EXTINF:-1 tvg-language="Hindi",Replace with authorized Hindi channel
+https://media.example.invalid/channel2.m3u8

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="plugin.video.maktala" name="Maktala" version="1.0.0" provider-name="Maktala">
+  <requires><import addon="xbmc.python" version="3.0.0"/><import addon="inputstream.adaptive" optional="true"/></requires>
+  <extension point="xbmc.python.pluginsource" library="addon.py"><provides>video</provides></extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Indian movies, series and authorized live streams</summary>
+    <description lang="en_GB">Discover titles using TMDB and play your configured authorized sources.</description>
+    <platform>all</platform><license>MIT</license>
+    <source>https://github.com/SashaDoesntDie/KodiAddonMaktala</source>
+  </extension>
+</addon>

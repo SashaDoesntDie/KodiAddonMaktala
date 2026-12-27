@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Language: en_GB\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30000"
+msgid "Configuration"
+msgstr ""
+
+msgctxt "#30001"
+msgid "TMDB API read access token"
+msgstr ""
+
+msgctxt "#30002"
+msgid "Optional bearer token from TMDB. Used only for metadata."
+msgstr ""
+
+msgctxt "#30003"
+msgid "Movie release region (ISO country code)"
+msgstr ""
+
+msgctxt "#30004"
+msgid "Authorized JSON catalog path or HTTPS URL"
+msgstr ""
+
+msgctxt "#30005"
+msgid "Use only media you are authorized to access. Never publish private URLs."
+msgstr ""
+
+msgctxt "#30006"
+msgid "Authorized IPTV M3U path or HTTPS URL"
+msgstr ""
