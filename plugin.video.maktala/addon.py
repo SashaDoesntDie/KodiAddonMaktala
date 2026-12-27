@@ -17,6 +17,9 @@ from resources.lib.providers.iptv import IPTV
 from resources.lib.providers.manager import Manager
 from resources.lib.providers.configured import ConfiguredProvider, load_config
 from resources.lib.core import http_url
+from resources.lib.providers.library import LibraryManager, load_libraries
+from resources.lib.resolvers.manager import DirectResolver
+import json
 
 BASE = sys.argv[0]
 HANDLE = int(sys.argv[1])
@@ -68,6 +71,10 @@ def art(data):
                                    ("thumb", "w500", "still_path")) if data.get(field)}
 
 def home():
+    item("Provider movies", "library_languages", kind="movie")
+    item("Provider TV episodes", "library_languages", kind="tv")
+    item("Search provider library", "library_search")
+    item("Playback tests (no setup)", "playback_tests")
     item("Latest movies", "languages", kind="movie")
     item("Latest TV series", "languages", kind="tv")
     item("Search movies", "search_languages", kind="movie")
@@ -170,7 +177,9 @@ def provider_manager():
 
 def show_providers():
     manager, errors = provider_manager()
-    lines = [p.name + " : " + p.mode for p in manager.providers]
+    libraries, lib_errors = library_manager()
+    errors += lib_errors
+    lines = [p.name + " : " + p.mode for p in manager.providers + libraries.providers]
     if errors:
         lines.append(f"{errors} invalid configuration(s).")
     if not lines:
@@ -207,6 +216,53 @@ def my_catalog():
             continue
         item(" | ".join(x for x in (s.provider, s.title, s.language, s.quality) if x), "catalog_play",
              folder=False, key=fingerprint(s))
+    finish()
+
+def library_manager():
+    try:
+        providers, errors = load_libraries(setting("provider_config"), read_local)
+        return LibraryManager(providers), errors
+    except Exception:
+        return LibraryManager([]), 1
+
+def library_languages(kind):
+    for code, name in LANGUAGES.items():
+        item(name, "library_browse", kind=kind, language=code)
+    item("All supported languages", "library_browse", kind=kind)
+    finish()
+
+def library_browse(kind="", language="", query="", page=1):
+    manager, config_errors = library_manager()
+    titles, errors = manager.browse(kind, language, query)
+    if not titles:
+        DIALOG.ok("Maktala", "No matching provider titles. Configure a compatible library source in Settings." if not errors + config_errors else "Provider library unavailable or misconfigured.")
+    start = (page - 1) * 50
+    for t in titles[start:start+50]:
+        label = f"{t.title} ({t.date[:4]})" if t.date else t.title
+        if t.kind == "tv":
+            label += f" S{t.season:02d}E{t.episode:02d}"
+        item(label + " | " + LANGUAGES[t.language], "library_play", folder=False, key=t.key)
+    if start + 50 < len(titles):
+        item("Next page", "library_browse", kind=kind, language=language, query=query, page=page+1)
+    finish()
+
+def library_play(key):
+    manager, config_errors = library_manager()
+    streams, errors = manager.play(key)
+    if not streams and (errors + config_errors):
+        failure("No playable result; one or more provider requests failed.")
+    else:
+        select_stream(streams)
+
+def demo_streams():
+    # Built-in public test links; not a catalogue of commercial films.
+    path = Path(xbmcvfs.translatePath(ADDON.getAddonInfo("path"))) / "resources" / "data" / "playback-tests.json"
+    records = json.loads(path.read_text(encoding="utf-8"))
+    return DirectResolver().resolve(records, "Public playback test")
+
+def playback_tests():
+    for s in demo_streams():
+        item(s.title, "demo_play", folder=False, key=fingerprint(s))
     finish()
 
 def live_languages():
@@ -253,6 +309,22 @@ def dispatch(params):
     page = max(1, min(500, int(params.get("page", "1"))))
     if action == "home":
         home()
+    elif action == "library_languages":
+        library_languages(kind)
+    elif action == "library_browse":
+        library_browse(params.get("kind", ""), lang, params.get("query", ""), page)
+    elif action == "library_search":
+        query = DIALOG.input("Search provider titles").strip()
+        if query:
+            library_browse(query=query)
+        else:
+            finish()
+    elif action == "library_play":
+        library_play(params["key"])
+    elif action == "playback_tests":
+        playback_tests()
+    elif action == "demo_play":
+        play_key(params["key"], demo_streams())
     elif action == "languages":
         languages(kind, "titles")
     elif action == "search_languages":
@@ -303,7 +375,7 @@ def run():
         # Never log raw URLs, tokens, or exception messages from remote endpoints.
         xbmc.log("Maktala error: " + type(exc).__name__, xbmc.LOGERROR)
         message = "Unable to complete the request. Check settings, source format and network connectivity."
-        if params.get("action") in ("play", "catalog_play", "live_play", "direct"):
+        if params.get("action") in ("play", "catalog_play", "live_play", "direct", "library_play", "demo_play"):
             failure(message)
         else:
             DIALOG.ok("Maktala", message)

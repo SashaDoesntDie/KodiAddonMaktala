@@ -1,0 +1,17 @@
+{
+  "providers": [
+    {
+      "name": "My licensed library",
+      "type": "library_json",
+      "location": "https://media.example.invalid/library.json",
+      "playback_endpoint": "https://media.example.invalid/playback",
+      "enabled": false
+    },
+    {
+      "name": "My published library page",
+      "type": "library_html",
+      "location": "https://media.example.invalid/library",
+      "enabled": false
+    }
+  ]
+}

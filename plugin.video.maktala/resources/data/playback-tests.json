@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "test",
+    "title": "Big Buck Bunny - Blender Foundation (MP4 test)",
+    "url": "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    "format": "mp4",
+    "language": "",
+    "license": "CC BY 3.0",
+    "attribution": "Copyright 2008 Blender Foundation, https://peach.blender.org/about/"
+  },
+  {
+    "kind": "test",
+    "title": "Big Buck Bunny - Blender Foundation (HLS test)",
+    "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    "format": "hls",
+    "language": "",
+    "quality": "Adaptive",
+    "license": "CC BY 3.0",
+    "attribution": "Copyright 2008 Blender Foundation, https://peach.blender.org/about/"
+  },
+  {
+    "kind": "test",
+    "title": "Apple BipBop - HLS playback test",
+    "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
+    "format": "hls",
+    "language": "",
+    "quality": "Adaptive",
+    "attribution": "Apple public HLS developer example"
+  }
+]

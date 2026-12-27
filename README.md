@@ -1,4 +1,4 @@
-# Maktala Kodi add-on — v1.1.0
+# Maktala Kodi add-on — v2.0.0
 
 A personal video add-on for Kodi 21+ (Omega and later), designed for Android projectors and macOS. No media server or video hosting is required. GitHub Pages serves **only code ZIPs and repository metadata**.
 
@@ -21,7 +21,7 @@ Requires Python 3.9+ (development CI uses 3.11); no pip packages needed.
 
 Output under dist/:
 - repository.maktala/repository.maktala-1.0.0.zip
-- plugin.video.maktala/plugin.video.maktala-1.1.0.zip
+- plugin.video.maktala/plugin.video.maktala-2.0.0.zip
 - addons.xml and addons.xml.md5
 - browsable HTML index pages
 
@@ -56,7 +56,7 @@ Check that /addons.xml and /repository.maktala/repository.maktala-1.0.0.zip retu
 
 ## Install on Kodi
 
-Quick test: install dist/plugin.video.maktala/plugin.video.maktala-1.1.0.zip directly. Transfer it to the device or install on desktop.
+Quick test: install dist/plugin.video.maktala/plugin.video.maktala-2.0.0.zip directly. Transfer it to the device or install on desktop.
 For updates: after Pages publishes, download the repository ZIP from the Pages URL. In Kodi, enable Settings > System > Add-ons > Unknown sources; then Settings > Add-ons > Install from ZIP file. Select the downloaded repository ZIP (or add the Pages URL under File manager > Add source and browse its folder). Then Install from repository > Maktala Repository > Video add-ons > Maktala > Install.
 Open Home > Add-ons > Video add-ons > Maktala.
 InputStream Adaptive is optional; install/enable the official Kodi add-on if using DASH.
@@ -99,3 +99,16 @@ Response records must include exact kind, tmdb_id, and integer season/episode fo
 Provider sources are queried in configuration order; network-only sources are requested concurrently (max four at once). A broken provider does not prevent other results; identical URL+format results are deduplicated. Choose among available sources on the projector. A single result plays directly; Maktala does not retry if Kodi itself later fails to play a URL. Lookup results aren't written to disk. The menu "Playback providers" lists configured providers, not proven network availability. No authentication headers, OAuth, web player/control bypass, JavaScript execution or unauthorized site-specific integrations are included. Plain HTTP is supported for trusted local media, HTTPS recommended. No real commercial provider endpoint was supplied or tested.
 
 For upgrades via GitHub: extract update archive into the existing repo, run tests/build, commit and push. The video addon version is 1.1.0; repository version is still 1.0.0 because the repository URL hasn't changed. Wait for the GitHub Pages build, then check Kodi add-on updates. Alternatively install the 1.1.0 video ZIP directly; don't uninstall the old version unless necessary (preserve settings).
+
+
+## Version 2.0.0 — Provider-first browsing and resolver layer
+
+No additional dependencies are required. On the Kodi home menu, Maktala now exposes **Playback tests (no setup)**, containing three publicly offered MP4/HLS test media references. These are not new Indian movies; actual playback on Android/macOS has not been tested. Test links are packaged, not video files.
+
+New Provider movies, Provider TV episodes and Search provider library menus are independent of TMDB. Configure an authorized provider file using examples/library-providers.example.json. The library provider types library_json and library_html consume publisher-provided titles arrays (see examples/library.example.json). library_html expects a single opt-in script element type="application/json" id="maktala-catalog". No general web embed extraction is implemented. Each title needs a stable string content_id, title, kind (movie or tv), language (en, hi, te), optional release_date YYYY-MM-DD, and for TV, integer season and episode. Include a streams array of direct media records (see previous version's contract), or configure a documented playback_endpoint. TV entries are listed per episode in this provider-first view.
+
+DirectResolver handles authorized MP4/HLS/DASH references. DocumentedResolver queries the configured playback_endpoint with content_id and expects a JSON array or object with streams array. Each response stream must supply the exact content_id; wrong IDs are ignored. Both resolvers are tried and results deduplicated. Expiring URLs are read fresh when the title is selected; no media is cached or hosted. Existing TMDB and v1.1 provider config types are retained and may coexist. There is no required manual catalog entry per title when a publisher supplies a dynamic feed.
+
+**Scope:** No working MovieRulz or DesiCinemas integration, no arbitrary mirror or video embed extraction, no access-control bypass, and no third-party ResolveURL dependency is bundled or activated. ResolveURL could only be considered separately for specific authorized integrations, after verifying supported host behavior and licensing. No commercial content provider credentials, documented endpoint, or live playback were supplied/tested. Test assets only.
+
+Deploy as usual. The video addon is version 2.0.0, repository stays version 1.0.0. Existing settings remain intact. The update archive is an overlay on the original Maktala project; do not overwrite unrelated local changes without reviewing git status.

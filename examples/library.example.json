@@ -1,0 +1,20 @@
+{
+  "titles": [
+    {
+      "content_id": "licensed-example-001",
+      "kind": "movie",
+      "title": "Replace with a licensed movie",
+      "release_date": "2026-01-01",
+      "language": "te",
+      "streams": [
+        {
+          "title": "Authorized HD source",
+          "url": "https://media.example.invalid/authorized/movie.m3u8",
+          "format": "hls",
+          "quality": "1080p",
+          "language": "te"
+        }
+      ]
+    }
+  ]
+}

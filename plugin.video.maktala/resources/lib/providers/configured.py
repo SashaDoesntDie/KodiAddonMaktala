@@ -132,7 +132,7 @@ def load_config(location, read_local=None):
         if not isinstance(entry, dict):
             errors += 1
             continue
-        if entry.get("enabled", True) is not True:
+        if entry.get("enabled", True) is not True or entry.get("type") in ("library_json", "library_html"):
             continue
         try:
             name = entry.get("name")

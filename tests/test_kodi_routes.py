@@ -59,3 +59,14 @@ class KodiTests(unittest.TestCase):
         with patch.object(self.app, "load_config", return_value=([provider], 0)), patch.object(self.app, "setting", side_effect=lambda key: "config.json" if key == "provider_config" else ""):
             self.app.dispatch({"action": "play", "id": "12", "kind": "movie"})
         self.assertTrue(self.modules["xbmcplugin"].setResolvedUrl.call_args.args[1])
+
+    def test_demo_menu_playback(self):
+        from resources.lib.providers.base import Stream
+        self.modules["xbmcvfs"].translatePath.return_value = str(ROOT)
+        self.app.dispatch({"action": "playback_tests"})
+        calls = self.modules["xbmcplugin"].addDirectoryItem.call_args_list
+        self.assertEqual(len(calls), 3)
+        from urllib.parse import parse_qs, urlsplit
+        params = {k: v[0] for k,v in parse_qs(urlsplit(calls[0].args[1]).query).items()}
+        self.app.dispatch(params)
+        self.assertTrue(self.modules["xbmcplugin"].setResolvedUrl.call_args.args[1])
