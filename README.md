@@ -1,4 +1,4 @@
-# Maktala Kodi add-on
+# Maktala Kodi add-on — v1.1.0
 
 A personal video add-on for Kodi 21+ (Omega and later), designed for Android projectors and macOS. No media server or video hosting is required. GitHub Pages serves **only code ZIPs and repository metadata**.
 
@@ -10,7 +10,7 @@ A personal video add-on for Kodi 21+ (Omega and later), designed for Android pro
 - Local TMDB metadata cache, provider isolation, settings, error handling, and automated repository builds.
 - Direct URL playback independent of TMDB, for testing with a stream you are permitted to use.
 
-**No bundled movie/TV sources, no MovieRulz/DesiCinemas integration, no scraping, no DRM/authentication bypass and no automatic acquisition of new title streams.** New TMDB listings do not imply streams are available. You need a compatible authorized provider catalog (which can itself be updated by its owner) or individual authorized URLs. Dubbed audio labels may be supplied by your catalog; TMDB discovery is original-language only. Search's "All languages" means the three supported languages combined. No country bypass, OTT logins, EPG, subtitles download or quality transcoding is implemented. Kodi handles available audio/subtitle tracks and playback.
+**No bundled commercial movie/TV sources, no MovieRulz/DesiCinemas integration, no arbitrary webpage extraction, no DRM/authentication bypass. Automated per-title stream lookup works only with explicitly configured compatible authorized providers.** New TMDB listings do not imply streams are available. You need a compatible authorized provider catalog, documented lookup endpoint, or individual authorized URLs. Dubbed audio labels may be supplied by your catalog; TMDB discovery is original-language only. Search's "All languages" means the three supported languages combined. No country bypass, OTT logins, EPG, subtitles download or quality transcoding is implemented. Kodi handles available audio/subtitle tracks and playback.
 
 ## Local build and tests
 
@@ -21,7 +21,7 @@ Requires Python 3.9+ (development CI uses 3.11); no pip packages needed.
 
 Output under dist/:
 - repository.maktala/repository.maktala-1.0.0.zip
-- plugin.video.maktala/plugin.video.maktala-1.0.0.zip
+- plugin.video.maktala/plugin.video.maktala-1.1.0.zip
 - addons.xml and addons.xml.md5
 - browsable HTML index pages
 
@@ -56,7 +56,7 @@ Check that /addons.xml and /repository.maktala/repository.maktala-1.0.0.zip retu
 
 ## Install on Kodi
 
-Quick test: install dist/plugin.video.maktala/plugin.video.maktala-1.0.0.zip directly. Transfer it to the device or install on desktop.
+Quick test: install dist/plugin.video.maktala/plugin.video.maktala-1.1.0.zip directly. Transfer it to the device or install on desktop.
 For updates: after Pages publishes, download the repository ZIP from the Pages URL. In Kodi, enable Settings > System > Add-ons > Unknown sources; then Settings > Add-ons > Install from ZIP file. Select the downloaded repository ZIP (or add the Pages URL under File manager > Add source and browse its folder). Then Install from repository > Maktala Repository > Video add-ons > Maktala > Install.
 Open Home > Add-ons > Video add-ons > Maktala.
 InputStream Adaptive is optional; install/enable the official Kodi add-on if using DASH.
@@ -68,14 +68,14 @@ Open Maktala > Settings. Obtain a TMDB API read access token at https://www.them
 
 Copy examples/catalog.example.json and examples/playlist.example.m3u to a private location outside the repository. Example URLs are intentionally nonfunctional. Replace them with actual authorized media URLs and set the paths or HTTPS URLs in Settings. On Android grant Kodi access to the chosen local folder. Local paths may be Kodi VFS paths. No stream URLs, credentials or playlists should be committed to a public repo. HTTP URLs are supported for trusted local media, but HTTPS is preferable.
 
-JSON catalog: array of objects with kind ("movie"/"tv"), numeric TMDB ID, title, URL, optional format ("mp4"/"hls"/"dash"), language ("en"/"hi"/"te") and quality. TV requires integer season and episode. Exact IDs prevent title collisions. For extensionless URL specify format. Current provider accepts direct URLs only, not web pages or embedded players. No custom auth headers or cookies are supported. Live M3U entries must have EXTINF followed by a direct URL with recognized extension; optional tvg-language="Telugu" (or Hindi/English). Not tagged: browse "Unspecified language".
+JSON catalog: array of objects with kind ("movie"/"tv"), numeric TMDB ID, title, URL, optional format ("mp4"/"hls"/"dash"), language ("en"/"hi"/"te") and quality. TV requires integer season and episode. Exact IDs prevent title collisions. For extensionless URL specify format. Catalog records accept direct URLs only, not embedded players. A separate opt-in HTML lookup provider accepts explicitly published Maktala JSON blocks. No custom auth headers or cookies are supported. Live M3U entries must have EXTINF followed by a direct URL with recognized extension; optional tvg-language="Telugu" (or Hindi/English). Not tagged: browse "Unspecified language".
 
 First test with direct URL: Maktala > Play authorized direct URL, paste your permitted MP4/HLS/DASH URL and select format. Then configure catalog and test it without TMDB. Finally set TMDB token and check exact title matching.
 
 ## Troubleshooting
 
 - Empty metadata: check token and network (Kodi log contains sanitized exception class); latest TV means first-air date, not newest episodes across existing shows.
-- No sources: matching ID/season/episode is missing from your catalog. Add the authorized direct URL. No automatic stream lookup is included.
+- No sources: matching ID/season/episode is missing from your catalog. Add the authorized direct URL. An automatic lookup only succeeds when a configured provider returns a matching authorized stream.
 - DASH fails: install InputStream Adaptive and use a supported clear manifest; DRM not implemented.
 - Repository unavailable: ensure Pages deploy succeeded, URLs are exact and version increased.
 - Playback fails: confirm source permits external playback and URL has not expired. Some providers need authentication or unsupported codecs.
@@ -83,3 +83,19 @@ First test with direct URL: Maktala > Play authorized direct URL, paste your per
 ## Development
 
 Core and provider modules have no Kodi dependency. addon.py is the entry point; build script generates the repository. See AGENTS.md.
+
+
+## Version 1.1.0: on-demand provider lookup
+
+Existing TMDB token, catalog and playlist settings remain valid. No new server is required by Maktala itself. Set **Authorized provider configuration path** to a private JSON file copied from examples/providers.example.json. The file may also be read from a trusted URL; a local file keeps provider configuration private. Enable only entries you have authorization to use. Examples are disabled and use intentionally invalid placeholder domains.
+
+Supported provider types:
+- json_feed: local file or HTTP(S) URL returning the original catalog array (or object with streams array). Refetched for each playback lookup and catalog browsing; no stale URLs cached.
+- json_lookup: documented HTTP(S) endpoint accepting GET query parameters kind (movie/tv), tmdb_id, season and episode (for TV). Returns a JSON array or object with streams array. Existing query parameters are preserved except reserved title identifiers.
+- html_lookup: same documented query contract, but response is HTML with exactly one explicitly published script element: type="application/json" id="maktala-streams". Its contents must be the same JSON response. This adapter is for providers that intentionally publish the block, not arbitrary video embed extraction.
+
+Response records must include exact kind, tmdb_id, and integer season/episode for TV, plus title and direct URL. Optional language, quality, format and ISO-8601 timezone-aware expires_at are supported; expired or malformed expiry records are skipped. Example in examples/provider-response.example.json.
+
+Provider sources are queried in configuration order; network-only sources are requested concurrently (max four at once). A broken provider does not prevent other results; identical URL+format results are deduplicated. Choose among available sources on the projector. A single result plays directly; Maktala does not retry if Kodi itself later fails to play a URL. Lookup results aren't written to disk. The menu "Playback providers" lists configured providers, not proven network availability. No authentication headers, OAuth, web player/control bypass, JavaScript execution or unauthorized site-specific integrations are included. Plain HTTP is supported for trusted local media, HTTPS recommended. No real commercial provider endpoint was supplied or tested.
+
+For upgrades via GitHub: extract update archive into the existing repo, run tests/build, commit and push. The video addon version is 1.1.0; repository version is still 1.0.0 because the repository URL hasn't changed. Wait for the GitHub Pages build, then check Kodi add-on updates. Alternatively install the 1.1.0 video ZIP directly; don't uninstall the old version unless necessary (preserve settings).

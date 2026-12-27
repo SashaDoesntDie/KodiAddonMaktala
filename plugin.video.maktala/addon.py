@@ -13,9 +13,10 @@ import xbmcvfs
 from resources.lib.core import Cache, LANGUAGES, route, MAX_BYTES
 from resources.lib.tmdb import TMDB
 from resources.lib.providers.base import Stream
-from resources.lib.providers.catalog import Catalog
 from resources.lib.providers.iptv import IPTV
 from resources.lib.providers.manager import Manager
+from resources.lib.providers.configured import ConfiguredProvider, load_config
+from resources.lib.core import http_url
 
 BASE = sys.argv[0]
 HANDLE = int(sys.argv[1])
@@ -72,6 +73,7 @@ def home():
     item("Search movies", "search_languages", kind="movie")
     item("Search TV series", "search_languages", kind="tv")
     item("My authorized catalog", "catalog")
+    item("Playback providers", "providers")
     item("Live TV", "live_languages")
     item("Play authorized direct URL", "direct", folder=False)
     item("Settings", "settings")
@@ -140,43 +142,71 @@ def resolve(stream):
 
 def select_stream(streams):
     if not streams:
-        failure("No authorized stream is configured for this title. Add a matching record to your JSON catalog.")
+        failure("No authorized source returned a matching stream for this title. Check your providers or catalog.")
         return
     if len(streams) == 1:
         resolve(streams[0])
         return
-    options = [" | ".join(x for x in (s.title, s.language, s.quality, s.format) if x) for s in streams]
+    options = [" | ".join(x for x in (s.provider, s.title, s.language, s.quality, s.format) if x) for s in streams]
     selected = DIALOG.select("Choose playback source", options)
     if selected < 0:
         failure()
     else:
         resolve(streams[selected])
 
-def get_catalog():
-    return Catalog(setting("catalog"), read_local)
+def provider_manager():
+    providers, errors = [], 0
+    if setting("catalog"):
+        providers.append(ConfiguredProvider("My catalog", "json_feed", setting("catalog"), read_local))
+    try:
+        extra, invalid = load_config(setting("provider_config"), read_local)
+        providers.extend(extra)
+        errors += invalid
+    except Exception:
+        errors += 1
+    # Kodi VFS file operations remain on the main thread if any local feed is used.
+    remote_only = all(http_url(p.location) for p in providers)
+    return Manager(providers, concurrent=remote_only), errors
+
+def show_providers():
+    manager, errors = provider_manager()
+    lines = [p.name + " : " + p.mode for p in manager.providers]
+    if errors:
+        lines.append(f"{errors} invalid configuration(s).")
+    if not lines:
+        lines.append("No providers configured. Open Settings to add a catalog or provider configuration.")
+    lines.append("Provider availability is checked when you select a title.")
+    DIALOG.ok("Maktala providers", "\n".join(lines))
+    finish()
 
 def play(kind, tmdb_id, season=None, episode=None):
-    if not setting("catalog"):
-        failure("Configure an authorized JSON catalog in Settings first.")
+    manager, config_errors = provider_manager()
+    if not manager.providers:
+        failure("Configure an authorized catalog or provider configuration in Settings first." if not config_errors else "Provider configuration is invalid. Check Settings.")
         return
-    streams, errors = Manager([get_catalog()]).streams(kind, tmdb_id, season, episode)
-    if errors and not streams:
-        failure("Your configured provider is unavailable.")
+    streams, errors = manager.streams(kind, tmdb_id, season, episode)
+    if (errors or config_errors) and not streams:
+        failure("No matching stream found; one or more providers were unavailable or misconfigured.")
         return
     select_stream(streams)
 
 def fingerprint(stream):
     return hashlib.sha256((stream.url + "\0" + stream.format).encode()).hexdigest()
 
+def catalog_streams():
+    manager, config_errors = provider_manager()
+    streams, errors = manager.all_streams()
+    return streams, errors + config_errors
+
 def my_catalog():
-    if not setting("catalog"):
-        DIALOG.ok("Maktala", "Configure an authorized JSON catalog in Settings.")
-    else:
-        for s in get_catalog().all_streams():
-            if s.language and s.language not in LANGUAGES:
-                continue
-            item(" | ".join(x for x in (s.title, s.language, s.quality) if x), "catalog_play",
-                 folder=False, key=fingerprint(s))
+    streams, errors = catalog_streams()
+    if not streams:
+        DIALOG.ok("Maktala", "No catalog entries found. Configure a JSON feed in Settings." if not errors else "Catalog unavailable. Check your provider configuration.")
+    for s in streams:
+        if s.language and s.language not in LANGUAGES:
+            continue
+        item(" | ".join(x for x in (s.provider, s.title, s.language, s.quality) if x), "catalog_play",
+             folder=False, key=fingerprint(s))
     finish()
 
 def live_languages():
@@ -245,7 +275,9 @@ def dispatch(params):
     elif action == "catalog":
         my_catalog()
     elif action == "catalog_play":
-        play_key(params["key"], get_catalog().all_streams())
+        play_key(params["key"], catalog_streams()[0])
+    elif action == "providers":
+        show_providers()
     elif action == "live_languages":
         live_languages()
     elif action == "live":

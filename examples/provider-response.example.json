@@ -1,0 +1,14 @@
+{
+  "streams": [
+    {
+      "kind": "movie",
+      "tmdb_id": 123456,
+      "title": "Authorized movie",
+      "format": "hls",
+      "url": "https://media.example.invalid/movie.m3u8",
+      "language": "te",
+      "quality": "1080p",
+      "expires_at": "2099-01-01T00:00:00Z"
+    }
+  ]
+}

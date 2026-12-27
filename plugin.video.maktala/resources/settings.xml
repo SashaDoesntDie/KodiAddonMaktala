@@ -7,6 +7,7 @@
     <setting id="region" type="string" label="30003"><level>0</level><default>IN</default><constraints><allowempty>false</allowempty></constraints><control type="edit" format="string"/></setting>
     <setting id="catalog" type="string" label="30004" help="30005"><level>0</level><default></default><constraints><allowempty>true</allowempty></constraints><control type="edit" format="string"/></setting>
     <setting id="playlist" type="string" label="30006" help="30005"><level>0</level><default></default><constraints><allowempty>true</allowempty></constraints><control type="edit" format="string"/></setting>
+    <setting id="provider_config" type="string" label="30007" help="30008"><level>0</level><default></default><constraints><allowempty>true</allowempty></constraints><control type="edit" format="string"/></setting>
    </group>
   </category>
  </section>

@@ -31,3 +31,11 @@ msgstr ""
 msgctxt "#30006"
 msgid "Authorized IPTV M3U path or HTTPS URL"
 msgstr ""
+
+msgctxt "#30007"
+msgid "Authorized provider configuration path"
+msgstr ""
+
+msgctxt "#30008"
+msgid "Optional JSON configuration listing authorized JSON feeds or documented lookup endpoints. Keep private."
+msgstr ""

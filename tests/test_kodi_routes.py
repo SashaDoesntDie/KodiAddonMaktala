@@ -50,3 +50,12 @@ class KodiTests(unittest.TestCase):
     def test_unconfigured_playback(self):
         self.app.dispatch({"action": "play", "id": "1", "kind": "movie"})
         self.assertFalse(self.modules["xbmcplugin"].setResolvedUrl.call_args.args[1])
+
+    def test_configured_provider_playback(self):
+        from resources.lib.providers.configured import ConfiguredProvider
+        import json
+        record = {"kind": "movie", "tmdb_id": 12, "title": "Fixture", "url": "https://example.invalid/a.mp4", "format": "mp4"}
+        provider = ConfiguredProvider("Test API", "json_lookup", "https://example.invalid/api", reader=lambda *_: json.dumps([record]))
+        with patch.object(self.app, "load_config", return_value=([provider], 0)), patch.object(self.app, "setting", side_effect=lambda key: "config.json" if key == "provider_config" else ""):
+            self.app.dispatch({"action": "play", "id": "12", "kind": "movie"})
+        self.assertTrue(self.modules["xbmcplugin"].setResolvedUrl.call_args.args[1])

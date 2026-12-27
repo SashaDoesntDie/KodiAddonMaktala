@@ -9,6 +9,7 @@ class Stream:
     format: str
     language: str = ""
     quality: str = ""
+    provider: str = ""
 
     @classmethod
     def from_record(cls, record):

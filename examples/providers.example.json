@@ -1,0 +1,22 @@
+{
+  "providers": [
+    {
+      "name": "My licensed catalog",
+      "type": "json_feed",
+      "location": "https://media.example.invalid/catalog.json",
+      "enabled": false
+    },
+    {
+      "name": "My licensed playback API",
+      "type": "json_lookup",
+      "location": "https://media.example.invalid/playback",
+      "enabled": false
+    },
+    {
+      "name": "My published HTML catalog",
+      "type": "html_lookup",
+      "location": "https://media.example.invalid/catalog-page",
+      "enabled": false
+    }
+  ]
+}
